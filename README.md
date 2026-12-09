@@ -1,8 +1,8 @@
 # remote_handler
 
-[![CI](https://github.com/nunglert/remote_handler/actions/workflows/ci.yml/badge.svg)](https://github.com/nunglert/remote_handler/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/nunglert/remote_handler/graph/badge.svg)](https://codecov.io/gh/nunglert/remote_handler)
-[![Documentation](https://img.shields.io/badge/docs-online-blue.svg)](https://nunglert.github.io/remote_handler/)
+[![CI](https://github.com/Madsen-s-research-group/remote_handler/actions/workflows/ci.yml/badge.svg)](https://github.com/Madsen-s-research-group/remote_handler/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/Madsen-s-research-group/remote_handler/graph/badge.svg)](https://codecov.io/gh/Madsen-s-research-group/remote_handler)
+[![Documentation](https://img.shields.io/badge/docs-online-blue.svg)](https://madsen-s-research-group.github.io/remote_handler/)
 
 A Python package for running **active-learning workflows for machine-learned
 force fields** across remote HPC clusters. It abstracts SSH/SFTP file transfer
@@ -10,7 +10,7 @@ and job execution (SLURM, or scheduler-free), and orchestrates a
 **Sampler → GroundTruthEvaluator → ModelTrainer** loop in which each actor can
 run on a *different* machine.
 
-📖 **[Full documentation](https://nunglert.github.io/remote_handler/)** —
+📖 **[Full documentation](https://madsen-s-research-group.github.io/remote_handler/)** —
 the authoritative reference. This README is just the entry point.
 
 ---
@@ -25,7 +25,7 @@ pip install -e ".[dev,docs]"  # + test suite and docs tooling
 The ML/scientific functionality (MACE, NeuralIL, …) lives behind
 optional extras and is usually installed in the *remote* conda environment, not
 on the host. See the
-[Installation guide](https://nunglert.github.io/remote_handler/installation.html)
+[Installation guide](https://madsen-s-research-group.github.io/remote_handler/installation.html)
 for the full list of extras and the host-vs-remote split.
 
 ## Getting started
@@ -41,16 +41,16 @@ remote_handler check                     # validate it (add --connect to probe)
 
 From there, see:
 
-- **[Quickstart](https://nunglert.github.io/remote_handler/quickstart.html)** — a first end-to-end run.
-- **[Examples](https://nunglert.github.io/remote_handler/examples.html)** — DFT labelling and MACE training.
-- **[CLI](https://nunglert.github.io/remote_handler/cli.html)** — configure / check / show.
+- **[Quickstart](https://madsen-s-research-group.github.io/remote_handler/quickstart.html)** — a first end-to-end run.
+- **[Examples](https://madsen-s-research-group.github.io/remote_handler/examples.html)** — DFT labelling and MACE training.
+- **[CLI](https://madsen-s-research-group.github.io/remote_handler/cli.html)** — configure / check / show.
 
 ## How it fits together
 
 Three layers: `core/` (transport + execution primitives), `workflows/` (the
 active-learning actors), and `scripts/` (payloads shipped to and run on the
 cluster). The
-[Core Concepts](https://nunglert.github.io/remote_handler/concepts.html)
+[Core Concepts](https://madsen-s-research-group.github.io/remote_handler/concepts.html)
 page explains the boundaries — host vs. remote, the task abstraction, the
 pluggable executor, and the active-learning loop.
 
@@ -66,7 +66,7 @@ pluggable executor, and the active-learning loop.
 
 Dev setup, test tiers, code style, and the release/versioning workflow are in
 the
-[Contributing guide](https://nunglert.github.io/remote_handler/contributing.html).
+[Contributing guide](https://madsen-s-research-group.github.io/remote_handler/contributing.html).
 In short:
 
 ```bash
@@ -87,6 +87,6 @@ If you use this package in your research, please (this will soon be replaced by 
   author = {Unglert, Nico},
   title  = {remote_handler: Streamlining Active Learning Workflows},
   year   = {2026},
-  url    = {https://github.com/nunglert/remote_handler}
+  url    = {https://github.com/Madsen-s-research-group/remote_handler}
 }
 ```

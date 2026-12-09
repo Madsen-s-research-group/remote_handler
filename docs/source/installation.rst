@@ -24,7 +24,7 @@ Clone the repository and install in editable (development) mode:
 
 .. code-block:: bash
 
-   git clone git@github.com:nunglert/remote_handler.git
+   git clone git@github.com:Madsen-s-research-group/remote_handler.git
    cd remote_handler
    pip install -e .
 

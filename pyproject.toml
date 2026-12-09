@@ -108,8 +108,8 @@ all = [
 remote_handler = "remote_handler.cli:main"
 
 [project.urls]
-"Homepage" = "https://github.com/nunglert/remote_handler"
-"Documentation" = "https://nunglert.github.io/remote_handler/"
+"Homepage" = "https://github.com/Madsen-s-research-group/remote_handler"
+"Documentation" = "https://madsen-s-research-group.github.io/remote_handler/"
 
 # Version comes from git tags (e.g. ``v0.2.0`` -> ``0.2.0``); commits past a
 # tag get a dev version like ``0.2.1.dev3+g<sha>``. ``fallback_version`` keeps
