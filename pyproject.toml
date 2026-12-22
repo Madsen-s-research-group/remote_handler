@@ -65,7 +65,7 @@ neuralil = [
     "tqdm",
 ]
 mace_jax = [
-    "mace-jax[jax-cuda12,torch-cuda12] @ git+https://github.com/ACEsuit/mace-jax@main",
+    "mace-jax @ git+https://github.com/ACEsuit/mace-jax@main",
     "torch<2.16",
 ]
 steinhardt = [
