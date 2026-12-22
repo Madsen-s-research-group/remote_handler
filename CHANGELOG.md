@@ -16,8 +16,9 @@ then `git tag -a vX.Y.Z`.
   (and CI's CPU torch install): torch 2.16 removed `torch.jit.script`, which
   mace still uses (`AttributeError` at import).
 - Relaxed the `jax<0.11.2` cap: `[steinhardt]` is uncapped, `[mace_jax]` is
-  now `jax<0.12.2` (flax 0.12.12 handles 0.11.2+, but 0.12.2 removed
-  `jax._src.tree_util._registry`, which flax still imports).
+  now `jax<0.12`. flax 0.12.12 handles 0.11.2, but jax 0.12 changed the
+  `dce_rules` signature that cuequivariance-jax 0.10 (pinned by mace-jax)
+  registers against (0.12.2 also drops a jax internal that flax imports).
 - **Locked dependencies now use a native `uv.lock`** (`uv sync --extra all`),
   replacing the stale `lock.sh` / `requirements-lock.txt`. The lock covers
   Linux, Python 3.11–3.13; `[tool.uv] conflicts` declares the extras that

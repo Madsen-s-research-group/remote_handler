@@ -26,6 +26,49 @@ Add the relevant ML extra(s) only if you touch code that imports them (see
    pip install -e ".[docs]"
    sphinx-autobuild docs/source docs/build/html --open-browser
 
+Dependencies and the uv lock
+----------------------------
+
+``pyproject.toml`` holds the version ranges; ``uv.lock`` pins one known-good
+set of every extra, used for reproducible environments (e.g. on a cluster):
+
+.. code-block:: bash
+
+   uv sync --extra all          # locked env with every extra (+ dev tools)
+   uv run pytest                # run inside it
+
+The lock covers **Linux, Python 3.11--3.13** (``[tool.uv] environments``);
+plain ``pip install`` is unaffected and still supports Python >= 3.10.
+
+When you change dependencies:
+
+- **Relock in the same PR** -- run ``uv lock`` after editing any dependency in
+  ``pyproject.toml`` and commit ``uv.lock``. CI fails otherwise
+  (``uv lock --check``). ``uv lock`` keeps already-locked versions where it
+  can; use ``uv lock -P <package>`` to bump one package, or
+  ``uv lock --upgrade`` for everything.
+- **Mutually exclusive extras** (e.g. ``mace`` vs. ``mace_freeze``, which both
+  provide ``mace-torch``) must be declared in ``[tool.uv] conflicts``, or
+  ``uv lock`` fails to resolve. An extra that includes one of them (like
+  ``all``) needs its own conflict entry too.
+- **Capping an upstream release** (e.g. ``torch<2.16``): put the cap in the
+  extra that needs it, with a one-line reason, and note it in
+  ``CHANGELOG.md`` so it gets lifted later. Check the cap against the
+  affected tests -- run the ``integration`` tests for that extra, not just
+  the unit tier.
+
+CI checks both sides:
+
+- ``test`` installs with pip at the **newest** allowed versions and runs the
+  full suite. This catches upstream breakage.
+- ``uv-lock`` installs the **locked** set and runs smoke tests only (imports
+  of every extra + the unit tier).
+- ``relock.yml`` runs ``uv lock --upgrade`` weekly and opens a PR if the
+  upgraded lock passes the smoke tests.
+
+So if ``test`` fails but ``uv-lock`` passes, an upstream release most likely
+broke something: cap it in ``pyproject.toml``, relock, and open a PR.
+
 Where code belongs
 ------------------
 
@@ -153,7 +196,9 @@ Submitting changes
   *why*. CI (GitHub Actions) runs the full suite (with every extra installed)
   in a clean ``python:3.13`` container plus a best-effort ``sshlive``
   round-trip; the live-cluster ``remote`` tier self-skips. The lines your PR
-  changes must be at least 90% covered (``diff-coverage`` job).
+  changes must be at least 90% covered (``diff-coverage`` job), and
+  ``uv.lock`` must be in sync with ``pyproject.toml`` (``uv-lock`` job; see
+  `Dependencies and the uv lock`_).
 - The ``Docs`` workflow publishes the docs to GitHub Pages from ``main`` only,
   so doc changes go live once merged.
 
