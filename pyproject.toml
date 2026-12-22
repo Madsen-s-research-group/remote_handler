@@ -67,6 +67,7 @@ neuralil = [
 mace_jax = [
     "mace-jax @ git+https://github.com/nunglert/mace-jax.git@fixes",
     "torch<2.16",
+    "jax<0.12.2",  # 0.12.2 removed tree_util._registry, used by flax 0.12.12
 ]
 steinhardt = [
     "jax>=0.9.0",
