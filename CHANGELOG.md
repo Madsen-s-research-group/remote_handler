@@ -9,6 +9,26 @@ The version is derived from git tags by `setuptools-scm` (tag `v0.2.0` →
 version `0.2.0`). To cut a release: add a dated section below, merge to `main`,
 then `git tag -a vX.Y.Z`.
 
+## [Unreleased]
+
+### Changed
+- **`torch<2.16`** in the `[mace]`, `[mace_freeze]` and `[mace_jax]` extras
+  (and CI's CPU torch install): torch 2.16 removed `torch.jit.script`, which
+  mace still uses (`AttributeError` at import).
+- Relaxed the `jax<0.11.2` cap: `[steinhardt]` is uncapped, `[mace_jax]` is
+  now `jax<0.12`. flax 0.12.12 handles 0.11.2, but jax 0.12 changed the
+  `dce_rules` signature that cuequivariance-jax 0.10 (pinned by mace-jax)
+  registers against (0.12.2 also drops a jax internal that flax imports).
+- **Locked dependencies now use a native `uv.lock`** (`uv sync --extra all`),
+  replacing the stale `lock.sh` / `requirements-lock.txt`. The lock covers
+  Linux, Python 3.11–3.13; `[tool.uv] conflicts` declares the extras that
+  cannot share an environment (`mace`/`mace_freeze`,
+  `grace`/`ace_tensorpot_gpu`). Plain `pip install` is unaffected.
+- CI: new `uv-lock` job checks the lock is current (`uv lock --check`),
+  installs it and runs import checks + the unit tier. A weekly `relock.yml`
+  workflow runs `uv lock --upgrade` and opens a PR. The Dockerfile `full`
+  target installs from the lock (its extras list was stale).
+
 ## [0.9.0] — 2026-12-09
 
 ### Added
