@@ -10,8 +10,8 @@
 #
 # Targets:
 #   dev   -- base package + [dev] test tooling. Fast, CPU-only. Must pass.
-#   full  -- attempts every optional extra (mace/torch_sim/clinamen/quests).
-#            Heavy and may require CUDA; built as an allow_failure CI job.
+#   full  -- every optional extra ([all]), installed from uv.lock.
+#            Heavy (pulls CUDA wheels).
 ARG PYTHON_VERSION=3.13
 
 # --- base: interpreter + package sources, shared by every target -----------
@@ -40,7 +40,10 @@ FROM base AS full
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git build-essential \
     && rm -rf /var/lib/apt/lists/*
-RUN pip install ".[dev,docs,mace,torch_sim,clinamen,quests]"
+COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /usr/local/bin/uv
+COPY uv.lock ./
+ENV UV_PROJECT_ENVIRONMENT=/usr/local UV_NO_CACHE=1
+RUN uv sync --frozen --extra all --extra docs --no-editable
 RUN python -c "import remote_handler; print('full install OK')"
 COPY test ./test
 CMD ["pytest"]

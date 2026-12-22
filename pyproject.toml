@@ -48,10 +48,12 @@ docs = [
 ]
 mace = [
     "mace-torch>=0.3.14",
+    "torch<2.16",  # 2.16 dropped torch.jit.script, still used by mace
     "cuequivariance-torch>=0.8.1",
 ]
 mace_freeze = [
     "mace-torch @ git+https://github.com/7radians/mace-freeze.git@mace-freeze",
+    "torch<2.16",
     "cuequivariance-torch>=0.8.1",
 ]
 quests = [
@@ -64,14 +66,10 @@ neuralil = [
 ]
 mace_jax = [
     "mace-jax @ git+https://github.com/nunglert/mace-jax.git@fixes",
-    # jax 0.11.2 (2026-09-17) removed hijax.HiPrimitive, which every
-    # released flax <= 0.12.9 still imports at module load time; pin
-    # below it until a flax release with the compat shim is out.
-    # https://github.com/google/flax/issues (flax main already fixed)
-    "jax<0.11.2",
+    "torch<2.16",
 ]
 steinhardt = [
-    "jax>=0.9.0,<0.11.2",
+    "jax>=0.9.0",
 ]
 # ACE fitting tool "pacemaker". Distributed on PyPI as "python-ace" since
 # 0.4.0 but still imported as `pyace`. Prebuilt wheels cover Linux x86_64
@@ -111,20 +109,12 @@ remote_handler = "remote_handler.cli:main"
 "Homepage" = "https://github.com/Madsen-s-research-group/remote_handler"
 "Documentation" = "https://madsen-s-research-group.github.io/remote_handler/"
 
-# Version comes from git tags (e.g. ``v0.2.0`` -> ``0.2.0``); commits past a
-# tag get a dev version like ``0.2.1.dev3+g<sha>``. ``fallback_version`` keeps
-# installs working where git history/tags are unavailable (e.g. a shallow CI
-# clone or a tarball) instead of erroring. NOTE: for CI to compute the *real*
-# version it needs the tags -- a full clone (fetch-depth: 0 in the workflows).
 [tool.setuptools_scm]
 fallback_version = "0.0.0"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
-# Ship the built-in SLURM job templates inside the installed package; without
-# this they are missing from a real (non-editable) install and find_template()
-# fails at runtime. (Editable installs mask this by pointing back at src/.)
 [tool.setuptools.package-data]
 remote_handler = ["templates/*.j2"]
 
@@ -154,7 +144,16 @@ source_pkgs = ["remote_handler"]
 branch = true
 
 [tool.coverage.paths]
-# Map the installed copy (CI does a non-editable install, so coverage measures
-# site-packages) back onto the src tree, so the cobertura report's file paths
-# are repo-relative -- required for diff-cover to match them to the PR diff.
 source = ["src/remote_handler", "*/site-packages/remote_handler"]
+
+[tool.uv]
+# lock only: tensorflow lacks py3.14 wheels and non-linux CUDA
+environments = [
+    "python_version >= '3.11' and python_version < '3.14' and sys_platform == 'linux'",
+]
+conflicts = [
+    [{ extra = "mace" }, { extra = "mace_freeze" }],
+    [{ extra = "mace" }, { extra = "all" }],
+    [{ extra = "grace" }, { extra = "ace_tensorpot_gpu" }],
+    [{ extra = "all" }, { extra = "ace_tensorpot_gpu" }],
+]

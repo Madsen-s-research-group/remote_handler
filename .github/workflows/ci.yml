@@ -51,8 +51,9 @@ jobs:
         run: |
           python -V
           pip install --upgrade pip
-          # CPU-only torch first: CI has no GPU
-          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          # CPU-only torch first: CI has no GPU. Keep the cap in sync with
+          # the torch<2.16 pin in pyproject's [mace] extras.
+          pip install --no-cache-dir "torch<2.16" --index-url https://download.pytorch.org/whl/cpu
           # Non-editable install -> exercises the real build + packaging.
           pip install --no-cache-dir ".[all]"
           python -c "import remote_handler; print('install OK:', remote_handler.__file__)"
@@ -106,6 +107,37 @@ jobs:
           path: |
             coverage.xml
             report.xml
+
+  # The `test` job installs with pip at the latest allowed versions (catches
+  # upstream breakage). This job checks the opposite: that uv.lock is in sync
+  # with pyproject.toml and that the locked set installs and works. It runs
+  # smoke tests only, not the full suite.
+  uv-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The locked env pulls CUDA wheels (torch, tensorflow); make room.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Check uv.lock is up to date
+        run: uv lock --check
+      - name: Install locked environment
+        run: uv sync --frozen --extra all
+      - name: Smoke tests
+        run: |
+          uv run --frozen --no-sync remote_handler --help
+          uv run --frozen --no-sync python -c "
+          import remote_handler, torch, mace, cuequivariance_torch, jax, mace_jax
+          import quests, neuralil, pyace, tensorpotential
+          print('torch', torch.__version__, '| jax', jax.__version__)
+          "
+          uv run --frozen --no-sync pytest -q -p no:cacheprovider \
+            -m "not remote and not integration and not sshlive and not slurm"
 
   # Coverage gate on the lines a PR actually touches. The `test` job's overall
   # --cov-fail-under=50 is deliberately low (it has to tolerate large
